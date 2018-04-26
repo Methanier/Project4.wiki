@@ -1,0 +1,44 @@
+*IMGUI*
+
+*IMGUI* Stands for Immediate Mode Graphical User Interface. What this means is that the user interface doesn't hold any information about the user interface. While this sounds complicated, its not. It basically means the the GUI is completely handled by functions calls, and that whenever a user interacts with the GUI through an event, you have immediate access to that event through your code. This was the system that Unity originally was using for the in game GUI, but they have kept it around for a pretty specific reason. It's great for creating your own custom editor panels.
+
+In my previous page I talked about adding on to Unity's Menu's, well what if you want to have your custom menu item open up a special editor window of your own design? Well that's where you would use IMGUI, I will leave links to area's that have more information on the subject. Now back to your editor window. Lets say you want a specialised window, and you want this window to open from a menu. What you would want to do is create a class that holds all of your code for the window. In this class you'll have all of your functions for creating the GUI using Unity's *GUI* namespace and or *EditorGUI* namespace. The only difference between the two is that the *EditorGUI* only works in the editor while *GUI* works in a game build as it's part of the Engine.
+
+Once you have your class done up for your editor window, you can add the Menu function so that when a user clicks on that menu it "runs" your new editor window. An Example of a simple window is below.
+
+<pre><code>
+using UnityEngine;
+using UnityEditor;
+
+public class CustomGUI : EditorWindow {
+
+    string myString = "Hello World!";
+    bool groupEnabled;
+    bool myBool = true;
+    float myFloat = 2.567f;
+
+    [MenuItem("UAT/New Window", false, 90)]
+    public static void OpenNewWindow()
+    {
+        EditorWindow.GetWindow(typeof(CustomGUI));
+    }
+
+    
+    void OnGUI()
+    {
+        GUILayout.Label("This is a new window", EditorStyles.boldLabel);
+
+        myString = EditorGUILayout.TextField("Text ", myString);
+
+        groupEnabled = EditorGUILayout.BeginToggleGroup("Optional Settings", groupEnabled);
+
+        myBool = EditorGUILayout.Toggle("Toggle", myBool);
+
+        myFloat = EditorGUILayout.Slider("Float", myFloat, -5, 5);
+
+        EditorGUILayout.EndToggleGroup();
+    }
+}
+</code></pre>
+
+Notice I'm still including *Using UnityEditor* and *Using UnityEngine* *UnityEngine* is for the *GUILayout* class and the *UnityEditor* is for creating the menu item and the *EditorGUI* class and it's extensions. My *CustomGUI* class has to inherit from *EditorWindow* class, this is what allows it to be opened within the editor. The command *EditorWindow.GetWindow(typeof(CustomUI))* is what actually creates the new window. All of the commands for drawing the window itself have to be put in the *OnGUI* function. In here I create a lab, and a toggle group which is a set of options that can be turned on and off as a group. There is plenty more that can be learned from the IMGUI system and I highly recommend looking at Unity's API on the EditorGUI and GUI.
