@@ -1,0 +1,35 @@
+*Scriptable Objects*
+
+Scriptable Objects are a Unity specific deal. Basically what they are is Data only classes that are already Serialized and Easy for Unity to read. The benefit of using them is they allow us to create Data classes for things like Enemies, vehicles or anything that just needs to hold Data, and not have a bunch of other MonoBehavior components attached to them. Another benefit is you can add the *[CreateAssetMenu]* Attribute to the Scriptable Object so that it appears in your Asset Menu in the editor to make it easier for creation. When created the files will be in you asset folder, but don't have to be attached to any game object, and can still be referenced by objects in your game.
+
+To do this you just create a class and Inherit from *ScriptableObject*
+
+<pre><code>
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "PlayerData", menuName = "Player", order = 0)]
+public class PlayerData : ScriptableObject {
+
+    public string playerName;
+    public float playerHealth;
+    public float playerSpeed;
+    public float playerExperience;
+
+}
+
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "Enemy", menuName = "Enemies", order = 0)]
+public class EnemyData : ScriptableObject {
+
+    public string enemyName;
+    public float enemyHealth;
+    public int enemyLevel;
+    public float enemyDamage;
+	
+}
+</code></pre>
+
+The flags in the *[CreateAssetMenu]* attribute are all named, so they are easy to use, the *filename* is the default file name when the asset is created the *menuName* is the name of the menu created in the "Assets/Create" menu, the order is the index of where it'll appear in that menu (if you have multiple objects under the same menu).
+
+The data that can be stored is any data type within your game, even custom types. Scriptable Objects are not meant to do anything other than store data, so they generally won't have any other functions within them.
