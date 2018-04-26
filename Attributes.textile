@@ -1,0 +1,82 @@
+*Attributes*
+
+In Unity an *Attribute* is a way to tell unity how to handle a specific variable in the editor. For example if you have a float, and you want to limit it's range you would use the *[Range()]* attribute. There are many that come as part of unity, but we can also create our own. I've already talked about using custom PropertyDrawers in this project, now we can see how we can set that drawer to work on any variable. What you need to do is create a new class that inherits from unitys *PropertyAttribute* class. The below example is actually from shark bomb studios, and the reason I'm using it here, is because it goes well with the bitmasking example on the previous page, a link to their original post will be at the end of this page.
+
+<pre><code>
+using UnityEngine;
+
+public class EnumFlagAttribute : PropertyAttribute {
+
+    public EnumFlagAttribute() { }
+
+}
+
+// This is a seperate script, it's noted in the original post that this must be in the Editor folder, but in my testing I //kept it in my scripts folder and it seems to work fine (although the buttons are not the exact width because I didn't //fully adhere to the way they said the enum needed to be configured.
+
+using System;
+using UnityEngine;
+using UnityEditor;
+
+[CustomPropertyDrawer(typeof(EnumFlagAttribute))]
+public class EnumFlagAttributeDrawer : PropertyDrawer {
+
+    public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        int buttonsIntValue = 0;
+        int enumLength = property.enumNames.Length;
+        bool[] buttonPressed = new bool[enumLength];
+        float buttonWidth = (position.width - EditorGUIUtility.labelWidth) / enumLength;
+
+        EditorGUI.LabelField(new Rect(position.x, position.y, EditorGUIUtility.labelWidth, position.height), label);
+
+        EditorGUI.BeginChangeCheck();
+
+        for(int i = 0; i < enumLength; i++)
+        {
+            if((property.intValue & ( 1 << i)) == 1 << i)
+            {
+                buttonPressed[i] = true;
+            }
+
+            Rect buttonPos = new Rect(position.x + EditorGUIUtility.labelWidth + buttonWidth * i, position.y, buttonWidth, position.height);
+
+            buttonPressed[i] = GUI.Toggle(buttonPos, buttonPressed[i], property.enumNames[i], "Button");
+
+            if (buttonPressed[i])
+                buttonsIntValue += 1 << i;
+        }
+
+        if (EditorGUI.EndChangeCheck())
+            property.intValue = buttonsIntValue;
+    }
+}
+
+//In my Weapon script
+
+[EnumFlag]
+public DamageType damageType;
+
+</code></pre>
+
+The first class is the PropertyAttribute. This is a very simple class that has a constructor and no other arguments, but it is what sets us up for being able to link it to the PropertyDrawer. The big thing when creating your Attribute is that the class name has Attribute at the end, or it will not be properly recognized. I won't go into all the details about the PropertyDrawer here, if you want that go to the link provided below, but the one thing I will point out is using the Attribute *[CutsomPropertDrawer(typeof(EnumFlagAttribute)]* is where you would link the Drawer with the Attribute. The key to using the new Attribute is the final two lines. *[EnumFlag]* tells unity that the variable *damageType* will use the *EnumFlagAttribute*.
+
+Below is another example of how Attribute classes can be used, you can pass in values into the constructor and then link the attribute to a property drawer to handle how that attribute is displayed and controlled within the inspector.
+
+<pre><code>
+public class CustomRangeAttribute : PropertyAttribute {
+    
+    private float _min;
+    private float _max;
+    
+    public float min { get { return _min; } set { _min = value; } }
+    public float man { get { return _max; } set { _max = value; } }
+
+    public CustomRangeAttribute(float x, float y)
+    {
+        this._min = x;
+        this._max = y;
+    }
+}
+</code></pre>
+
+Link to EnumPropertyDrawer original post "http://www.sharkbombs.com/2015/02/17/unity-editor-enum-flags-as-toggle-buttons/":http://www.sharkbombs.com/2015/02/17/unity-editor-enum-flags-as-toggle-buttons/
