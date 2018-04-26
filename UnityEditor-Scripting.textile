@@ -1,0 +1,87 @@
+*UnityEditor Scripting*
+
+While the Unity3D Engine has a lot of great things already built in, there may come a time that you want something more, and creating a basic component won't quite do the job. Well Unity provides a way to extend onto their editor. This is by creating *UnityEditor* scripts. These scripts run directly inside the editor and don't require you to go into the play mode. If for some reason you want a scripts awake, start or update function to run in the editor then you would need to do something like the following.
+
+<pre><code>
+using UnityEngine;
+using UnityEditor;
+
+[ExecuteInEditMode]
+public class UnityEditorTest : MonoBehaviour {
+
+    private void Awake()
+    {
+        Debug.Log(" This is the Awake Funciton");
+    }
+
+    // Use this for initialization
+    void Start () {
+
+        Debug.Log("This is the start Function");
+		
+	}
+	
+	// Update is called once per frame
+	void Update () {
+
+        Debug.Log("This is the update function");
+		
+	}
+}
+</code></pre>
+
+Now The code shown here isn't all that exciting but we'll break it down anyways. The first key thing is the *using UnityEditor* portion. This allows you to create scripts that run in the editor. The Second key piece is the *[ExecuteInEditMode]* command. This is placed above the class declaration, this will tell the editor to run this class Awake, start and update functions in the editor mode. A thing to note, the Update function doesn't work the same way in the editor as it does in play mode. The update function only runs when something in the scene changes, be it an object moves, or a variable is changed on a component. So the update won't run constantly.
+
+Now lets say you have a great idea for a new feature you want to add, and you want it to be a part of the Menu. This can be don't by creating a standard class that DOES NOT inherit from MonoBehaviour. With a few key features, I'll show some example code below then we can break it down.
+
+<pre><code>
+using UnityEngine;
+using UnityEditor;
+
+public class UnityMenus {
+
+    [MenuItem("UAT/Hello World %H", false, 250)]
+    private static void HelloWorld()
+    {
+        Debug.Log("Hello World");
+    }
+
+    [MenuItem("UAT/Menu Tests/Goodbye World %G", false, 220)]
+    private static void GoodbyeWorld()
+    {
+        Debug.Log("Goodbye World!");
+    }
+
+    [MenuItem("UAT/Only For GameObjects", false, 100)]
+    private static void IsGameObject()
+    {
+        Debug.Log("This is a GameObject");
+    }
+
+    [MenuItem("UAT/Only For GameObjects", true, 100)]
+    private static bool IsGameObjectValidation()
+    {
+        return Selection.activeObject.GetType() == typeof(GameObject);
+    }
+}
+</code></pre>
+
+Now again we have to ensure we include the *Using UnityEditor* namespace, but this time we don't need the *[ExecuteInEditMode]* as we are not using any of the MonoBehaviour functions. The Main thing to look at is the *[MenuItem]* tag. This tells the editor that this will be a new menu heading. The string in the *()* is the path of the menu and after each */* it creates a new sub menu. So you could add your menu to an existing one within unity as long as the string path matches the existing menu. The next two parameters are not required, but they are useful. The boolean value is if the menu needs validation. If you look at the *IsGameObject()* function and the *IsGameObjectValidation()* note that both have the exact same string path for the menu item, this is required if you're using validation. The first one has the validation aspect set to false, and the actual validation function has that parameter set to true. This will show the menu item as greyed out UNLESS the current selected item in the editor is a GameObject. Now this is just an example but you can have this be any type so that the menu is only accessible if the user has the correct type selected.
+
+Again you can use these tools to create you're own menus. A final idea, lets say you're working on a large game, and it has a wide variety of weapons, yet each time you have to place in the weapons mesh, then attach all the necessary components to it. You could add a menu under "Assets/Create" that does the work of creating a weapon for you.
+
+<pre><code>
+
+[MenuItem("Assets/Create/Weapon")]
+    public static void AssetsTest()
+    {
+        GameObject weapon = new GameObject();
+        weapon.gameObject.name = "Weapon";
+        weapon.AddComponent<Weapon>();
+        weapon.AddComponent<MeshFilter>();
+        weapon.AddComponent<MeshRenderer>();
+        weapon.AddComponent<CapsuleCollider>();
+    }
+</code></pre>
+
+This menu will add a "weapon" button under the "Assets/Create" menu already in unity, when you click it it'll place an object in the world with the components shown attached. Now more can be done for this, for example the code can be set up to set the default mesh of the *MeshFilter* as well as set the default *Material* of the *MeshRenderer*.
